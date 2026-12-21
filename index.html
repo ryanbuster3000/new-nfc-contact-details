@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Business Card</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #0f1115;
+      color: #f4f4f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: #181b22;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      border: 1px solid #262b36;
+    }
+
+    .avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #3b82f6;
+      margin-bottom: 16px;
+      background: #262b36;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .role {
+      font-size: 0.95rem;
+      color: #a1a1aa;
+      margin-bottom: 6px;
+    }
+
+    .company {
+      font-size: 0.9rem;
+      color: #60a5fa;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .save-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: #3b82f6;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 20px;
+      transition: transform 0.1s ease, background 0.2s ease;
+    }
+
+    .save-btn:hover {
+      background: #2563eb;
+    }
+
+    .save-btn:active {
+      transform: scale(0.98);
+    }
+
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px;
+      border-radius: 12px;
+      background: #232732;
+      color: #e4e4e7;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      border: 1px solid #2e3442;
+      transition: background 0.2s ease;
+    }
+
+    .link-btn:hover {
+      background: #2c313f;
+    }
+
+    .note {
+      margin-top: 20px;
+      font-size: 0.78rem;
+      color: #71717a;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <img id="avatar" class="avatar" src="" alt="Profile Photo" />
+    <h1 id="fullName"></h1>
+    <p class="role" id="role"></p>
+    <p class="company" id="company"></p>
+
+    <button class="save-btn" onclick="downloadVCard()">+ Save Contact</button>
+
+    <div class="links" id="linksContainer"></div>
+
+    <p class="note" id="location"></p>
+  </div>
+
+  <script>
+    // ==========================================
+    // EDIT YOUR CLIENT'S INFO HERE
+    // ==========================================
+    const CONFIG = {
+      firstName: "Jad",
+      lastName: "Hakme",
+      role: "Founder & CEO",
+      company: "Example Studio",
+      phone: "+971504329235",       // Include country code
+      email: "john@example.com",
+      website: "https://example.com",
+      whatsapp: "971504329235",     // Numbers only, no '+' or spaces
+      instagram: "https://instagram.com/example",
+      location: "Abu dabi, UAE",
+      // Paste a direct image URL or logo link, or leave blank "" to hide
+      photoUrl: "https://via.placeholder.com/150"
+    };
+    // ==========================================
+
+    // Populate the page
+    const fullName = `${CONFIG.firstName} ${CONFIG.lastName}`.trim();
+    document.title = `${fullName} | Contact Card`;
+    document.getElementById("fullName").textContent = fullName;
+    document.getElementById("role").textContent = CONFIG.role;
+    document.getElementById("company").textContent = CONFIG.company;
+    document.getElementById("location").textContent = CONFIG.location;
+
+    const avatarEl = document.getElementById("avatar");
+    if (CONFIG.photoUrl) {
+      avatarEl.src = CONFIG.photoUrl;
+    } else {
+      avatarEl.style.display = "none";
+    }
+
+    // Build action buttons dynamically
+    const links = [
+      { label: `Call ${CONFIG.phone}`, href: `tel:${CONFIG.phone}`, show: !!CONFIG.phone },
+      { label: "WhatsApp", href: `https://wa.me/${CONFIG.whatsapp}`, show: !!CONFIG.whatsapp },
+      { label: "Email", href: `mailto:${CONFIG.email}`, show: !!CONFIG.email },
+      { label: "Website", href: CONFIG.website, show: !!CONFIG.website },
+      { label: "Instagram", href: CONFIG.instagram, show: !!CONFIG.instagram }
+    ];
+
+    const linksContainer = document.getElementById("linksContainer");
+    links.forEach(item => {
+      if (!item.show) return;
+      const a = document.createElement("a");
+      a.className = "link-btn";
+      a.href = item.href;
+      if (item.href.startsWith("http")) {
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+      }
+      a.textContent = item.label;
+      linksContainer.appendChild(a);
+    });
+
+    // Generate and download .vcf (works natively on iPhone & Android)
+    function downloadVCard() {
+      const vCardLines = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        `N:${CONFIG.lastName};${CONFIG.firstName};;;`,
+        `FN:${fullName}`,
+        CONFIG.company ? `ORG:${CONFIG.company}` : "",
+        CONFIG.role ? `TITLE:${CONFIG.role}` : "",
+        CONFIG.phone ? `TEL;TYPE=CELL:${CONFIG.phone}` : "",
+        CONFIG.email ? `EMAIL:${CONFIG.email}` : "",
+        CONFIG.website ? `URL:${CONFIG.website}` : "",
+        CONFIG.location ? `ADR;TYPE=WORK:;;${CONFIG.location};;;;` : "",
+        "END:VCARD"
+      ].filter(Boolean).join("\r\n");
+
+      const blob = new Blob([vCardLines], { type: "text/vcard;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${CONFIG.firstName}_${CONFIG.lastName}.vcf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  </script>
+</body>
+</html>
